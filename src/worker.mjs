@@ -50,13 +50,17 @@ export default {
 
     const key = env.SUPABASE_PUBLISHABLE_KEY?.trim();
     const base = env.SUPABASE_URL?.trim();
-    if (!base || !key?.startsWith("sb_publishable_")) {
+    const projectUrl = base && URL.canParse(base) ? new URL(base) : null;
+    if (projectUrl?.protocol !== "https:" || !key?.startsWith("sb_publishable_")) {
+      console.error("Reservation configuration unavailable", {
+        url: !base ? "missing" : projectUrl?.protocol === "https:" ? "valid" : "invalid",
+        publishableKey: !key ? "missing" : key.startsWith("sb_publishable_") ? "valid_format" : "invalid_format"
+      });
       return reply("예약 접수 설정을 확인 중입니다. 잠시 후 다시 시도해 주세요.", 503);
     }
 
     try {
-      const endpoint = new URL("/rest/v1/consultation_reservations", base);
-      if (endpoint.protocol !== "https:") throw new Error("Invalid Supabase URL");
+      const endpoint = new URL("/rest/v1/consultation_reservations", projectUrl);
       const result = await fetch(endpoint, {
         method: "POST",
         headers: { apikey: key, "Content-Type": "application/json", Prefer: "return=minimal" },
@@ -64,11 +68,16 @@ export default {
         signal: AbortSignal.timeout(10000)
       });
       if (!result.ok) {
-        console.error("Supabase reservation insert failed", result.status);
+        const error = await result.json().catch(() => null);
+        const code = typeof error?.code === "string" && /^(?:[0-9A-Z]{5}|PGRST[0-9]{3})$/.test(error.code)
+          ? error.code
+          : undefined;
+        console.error("Supabase reservation insert failed", { status: result.status, code });
         return reply("접수하지 못했습니다. 잠시 후 다시 시도해 주세요.", 503);
       }
       return reply("상담 요청이 접수되었습니다. 남겨주신 연락처로 안내드리겠습니다.", 201);
     } catch {
+      console.error("Supabase reservation request failed before a response was received");
       return reply("접수 결과를 확인할 수 없습니다. 잠시 후 다시 확인해 주세요.", 503);
     }
   }
