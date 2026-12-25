@@ -10,6 +10,14 @@
 section{min-height:max(690px,82vw);display:grid;align-items:center;padding:100px 0;border-bottom:1px solid var(--line)}h1,h2,p{margin:0}h1,h2{letter-spacing:-.075em;line-height:1.05}h1{font-size:clamp(46px,8.6vw,144px);font-weight:850}h2{font-size:clamp(34px,5.4vw,84px)}p{line-height:1.7}.label{font-size:14px;color:var(--green);font-weight:700;margin-bottom:21px}.lead{font-size:clamp(16px,1.5vw,23px);color:#43556f;margin-top:22px;max-width:32em}.hero{padding-top:clamp(48px,8vw,130px)}.action{display:inline-block;background:var(--action);padding:15px 20px;border-radius:6px;font-size:15px;font-weight:800;text-decoration:none;border:0;color:#fff}.hero .action{margin-top:22px}.stage{margin:48px 0 0;background:var(--ink);border-radius:16px;overflow:hidden}.stage video{display:block;width:100%;aspect-ratio:16/9;background:var(--ink)}
 .split{display:grid;grid-template-columns:.86fr 1fr;gap:9%;align-items:center}.tint{background:#edf3fc}.dark{background:#142d50;color:white}.dark .label,.dark .lead{color:#c8dbf6}.panel{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:clamp(18px,3.6vw,54px);color:var(--ink)}.panel h3{margin:0 0 10px;font-size:clamp(23px,2.7vw,42px);letter-spacing:-.05em}.row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line);font-size:clamp(13px,1.4vw,20px)}.row:last-child{border:0}.pill{background:var(--soft);padding:5px 10px;border-radius:4px;color:var(--green);font-size:13px}.website{border-top:7px solid var(--green)}.website .part{padding:20px 0;color:var(--green);font-size:clamp(30px,4vw,60px);font-weight:800;letter-spacing:-.07em}.steps{margin-top:48px;border-top:1px solid var(--line)}.steps .row{padding:23px 0}.contact .wrap{max-width:950px}.contact .action{margin-top:28px}.notice{margin-top:15px;font-size:13px;color:#435773}footer{padding:28px 0;color:#435773;font-size:14px}
 @media(max-width:720px){section{min-height:0;padding:90px 0}.split{grid-template-columns:1fr;gap:34px}.stage{margin-top:34px}.hero{padding-top:55px}}
+#reservation-form{display:grid;gap:16px}
+#reservation-form label{display:grid;gap:7px;font-size:15px;font-weight:700}
+#reservation-form input:not([type=checkbox]){width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:6px;color:var(--ink);font:inherit;background:white}
+#reservation-form .consent{display:flex;align-items:flex-start;line-height:1.5;font-weight:400}
+#reservation-form .consent input{margin-top:4px;flex:none}
+#reservation-form button{justify-self:start;cursor:pointer}
+#reservation-form button:disabled{opacity:.65;cursor:wait}
+#reservation-status:empty{display:none}
 </style>
 </head>
 <body>
@@ -21,7 +29,7 @@ section{min-height:max(690px,82vw);display:grid;align-items:center;padding:100px
 <p class="lead">업체 소개부터 상담 예약, 고객 안내까지 AI로 직접 만드세요.</p>
 <a class="action" href="#contact">카카오톡 문의하기</a>
 <figure class="stage">
-  <video controls playsinline preload="metadata" aria-label="에듀픽 AI 상담 예약과 고객 안내 소개 영상">
+  <video autoplay loop muted playsinline controls preload="metadata" aria-label="에듀픽 AI 상담 예약과 고객 안내 소개 영상">
     <source src="./media/preview.mp4" type="video/mp4">
     <a href="./media/preview.mp4">소개 영상 열기</a>
   </video>
@@ -37,7 +45,17 @@ section{min-height:max(690px,82vw);display:grid;align-items:center;padding:100px
 </div></section>
 <section><div class="wrap split">
 <div><p class="label">온라인 예약</p><h2>상담 가능한 시간을<br>고객이 직접 고릅니다.</h2><p class="lead">고객이 상담 종류와 시간을 선택해 예약하는 페이지를 홈페이지에 연결합니다.</p></div>
-<div class="panel"><h3>견적 상담 예약 예시</h3><div class="row">상담 방식 <span class="pill">방문 상담</span></div><div class="row">선택한 시간 <strong>오전 11:00</strong></div><div class="row">예약 상태 <strong>예약 확정</strong></div></div>
+<div class="panel" id="reservation">
+<form id="reservation-form" method="post" action="/api/reservations">
+<h3>견적 상담 신청</h3>
+<label>이름<input name="name" autocomplete="name" maxlength="100" required></label>
+<label>전화번호<input name="phone" type="tel" autocomplete="tel" maxlength="32" required></label>
+<label>이메일<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+<label class="consent"><input name="consent" type="checkbox" required>이름, 전화번호, 이메일을 상담 접수와 연락을 위해 수집하는 데 동의합니다.</label>
+<button class="action" type="submit">상담 신청하기</button>
+<p id="reservation-status" role="status"></p>
+</form>
+</div>
 </div></section>
 <section class="dark"><div class="wrap split">
 <div><p class="label">고객 안내 자동화</p><h2>예약 안내는<br>정해둔 때에 자동으로.</h2><p class="lead">문자나 카카오 알림톡으로 예약 직후 확인 메시지를 보내고, 방문 한 시간 전에 한 번 더 안내하는 흐름을 만듭니다.</p></div>
@@ -50,5 +68,6 @@ section{min-height:max(690px,82vw);display:grid;align-items:center;padding:100px
 <section id="contact" class="contact tint"><div class="wrap"><p class="label">에듀픽 AI · 전주 혁신도시</p><h2>우리 업체에도<br>적용할 수 있을까요?</h2><p class="lead">개강 일정은 추후 안내합니다.</p><span class="action">카카오톡 문의하기</span><p class="notice">디자인 시안 · 카카오톡 채널 연결 전</p></div></section>
 </main>
 <footer><div class="wrap">에듀픽 AI</div></footer>
+<script src="./reservations.js" defer></script>
 </body>
 </html>
