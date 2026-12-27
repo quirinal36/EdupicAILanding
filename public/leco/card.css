@@ -1,0 +1,65 @@
+*{box-sizing:border-box}
+:root{--ink:#102632;--mint:#89f1cb;--green:#096f5b;--rule:#dde6e6}
+body{margin:0;color:var(--ink);background:#edf1f1;font:16px/1.6 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;letter-spacing:-.035em}
+a,button,summary{color:inherit;font:inherit;letter-spacing:inherit;cursor:pointer;text-decoration:none;border:0;background:none;padding:0}
+a,button,.row,nav,footer{display:flex;align-items:center;gap:10px}
+button,a,summary{font-weight:700}
+button:hover,a:hover,summary:hover{filter:brightness(.91)}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+main{max-width:1040px;margin:auto;display:grid;grid-template-columns:46% 54%;background:white}
+header{position:sticky;top:0;background:linear-gradient(180deg,#101e3055,transparent 22%,transparent 42%,#102632ef 81%,var(--ink)),url(portrait.webp) 52% top/auto 84% no-repeat,var(--ink);height:100svh;min-height:650px;max-height:900px;padding:34px;color:white;display:flex;flex-direction:column;justify-content:space-between}
+.brand{margin-right:auto;font-size:18px;gap:6px;text-shadow:0 1px 6px #0006}
+.brand span{color:var(--mint);letter-spacing:-2px;font:bold 21px monospace}
+nav button,.close{background:#11253599;border:1px solid #ffffff55;border-radius:50%;width:42px;height:42px;justify-content:center;color:white;backdrop-filter:blur(10px)}
+#watch{font-size:14px;border-radius:40px;background:#0b2236c9;border:1px solid #ffffff6b;padding:10px 16px;backdrop-filter:blur(10px)}
+#watch span,em{color:var(--mint)}
+i{border:6px solid transparent;border-left:10px solid var(--mint);border-right:0}
+h1{font-size:46px;letter-spacing:-.07em;line-height:1.25;margin:17px 0 4px}
+em{font-size:18px;font-style:normal;letter-spacing:-.03em}
+.bio p{margin:0 0 24px;color:#e6f1f2}
+.bio p span{padding:0 4px}
+.row>*{flex:1;justify-content:center;min-height:54px;border-radius:14px;background:#eef4f4;font-size:15px}
+.bio .row a{background:#ffffff1a;border:1px solid #ffffff42}
+.bio .row .cta{color:var(--ink);background:var(--mint)}
+.content{padding:15px 9%}
+section{padding:34px 0;border-bottom:1px solid var(--rule)}
+small{color:var(--green);font-size:13px;font-weight:bold}
+h2{font-size:clamp(21px,3vw,29px);letter-spacing:-.065em;line-height:1.38;margin:12px 0 23px}
+.topics{display:flex;gap:6px}
+.topics button{padding:9px 0;font-size:14px;flex:1;border-radius:30px;border:1px solid var(--rule)}
+.topics [aria-pressed=true],#mail{background:var(--ink);color:white}
+article{background:#edf7f4;padding:22px;border-radius:18px;margin-top:16px}
+h3{margin:0;font-size:19px;letter-spacing:-.055em}
+article p,details p,ul{color:#455a62;font-size:15px;margin:8px 0 14px}
+ul{padding-left:18px}
+article b{font-size:13px;color:var(--green)}
+.line,summary{display:flex;justify-content:space-between;align-items:center;min-height:50px}
+summary::after{content:'+';font-size:23px;font-weight:400}
+details[open] summary::after{content:'−'}
+details{border-bottom:1px solid var(--rule);margin-top:8px}
+summary::-webkit-details-marker{display:none}
+#contact .line{border-bottom:1px solid var(--rule);font-size:17px;letter-spacing:0}
+label{display:block;font-size:14px;margin-top:22px}
+textarea{font:inherit;font-size:16px;resize:vertical;color:var(--ink);width:100%;border:1px solid #bccaca;border-radius:14px;padding:13px;margin:10px 0}
+footer{justify-content:space-between;color:#46606a;font-size:14px;padding:25px 0}
+dialog{border:none;padding:0;border-radius:20px;max-width:96vw;color:var(--ink)}
+dialog::backdrop{background:#031524db}
+.close{position:absolute;right:12px;top:12px;font-size:24px;z-index:1}
+video{display:block;max-width:95vw;max-height:90svh;background:black}
+#code{text-align:center;padding:25px 14px 10px;width:360px}
+canvas{max-width:100%;margin-top:12px}
+#link{font-size:14px;overflow-wrap:anywhere}
+#notice:not(:empty){position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:white;padding:12px 20px;border-radius:26px;white-space:nowrap}
+@media(max-width:760px){
+main{display:block;max-width:510px}
+header{position:relative;height:clamp(500px,132vw,650px);min-height:0;padding:20px 6% 25px;background-size:cover,auto 80%;background-position:center,52% top}
+.content{padding:0 6%}
+section{padding:26px 0}
+h1{font-size:38px;margin-top:14px}
+h2{font-size:clamp(20px,6.3vw,28px)}
+.bio p{margin-bottom:18px;font-size:15px}
+.row>*{min-height:50px;font-size:14px;gap:6px}
+.topics button{font-size:13px}
+article{padding:18px}
+}
+.topics button{justify-content:center}header{background-image:linear-gradient(180deg,#101e3066,transparent 22%,transparent 42%,#102632 80%),url(portrait.webp)}

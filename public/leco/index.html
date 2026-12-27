@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>이형구 | AI·AX 강사 · ㈜렛츠코딩 대표</title>
+<meta name="description" content="생성형 AI와 업무 자동화, 바이브 코딩 실습 강의. 이형구 강사의 아바타 인사와 강의 사례를 확인하세요.">
+<meta property="og:title" content="이형구 | AI·AX 강사 · ㈜렛츠코딩">
+<meta property="og:description" content="내일 회사에서 쓸 AI 도구를 오늘 수업에서 직접 만듭니다.">
+<link rel="canonical" href="https://edupicai.coding-edu.workers.dev/leco/">
+<meta property="og:url" content="https://edupicai.coding-edu.workers.dev/leco/">
+<meta property="og:image" content="https://edupicai.coding-edu.workers.dev/leco/preview.jpg">
+<meta name="theme-color" content="#102632">
+<link rel="stylesheet" href="card.css">
+<script defer src="qr.js"></script>
+<script defer src="card.js"></script>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="share" viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M5 10H3v11h18V10h-2"/></symbol>
+<symbol id="qr" viewBox="0 0 24 24"><path d="M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM14 14h3v3h4v4m-7-2v2m7-8v1"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 2v14m-5-5 5 5 5-5M3 16v5h18v-5"/></symbol>
+</svg>
+<main>
+<header>
+<nav><a href="https://www.letscoding.kr/" class="brand"><span>&lt;/&gt;</span> 렛츠코딩</a>
+<button id="qrBtn" aria-label="QR 코드 보기"><svg><use href="#qr"/></svg></button>
+<button id="shareBtn" aria-label="명함 공유"><svg><use href="#share"/></svg></button></nav>
+<div class="bio">
+<button id="watch"><i></i> AI 아바타 인사 <span id="length"></span></button>
+<h1>이형구 <em>AI·AX 강사</em></h1>
+<p>㈜렛츠코딩 대표 <span>·</span> 레코 원장</p>
+<div class="row"><a class="cta" href="#contact">강의 문의 <svg><use href="#arrow"/></svg></a>
+<a download="이형구.vcf" href="leco.vcf">연락처 저장 <svg><use href="#down"/></svg></a></div>
+</div>
+</header>
+<div class="content">
+<section>
+<small>01　/　실습 강의</small>
+<h2>내일 회사에서 쓸 AI 도구를<br>오늘 수업에서 직접 만듭니다.</h2>
+<div class="topics"><button aria-pressed="true">업무 자동화</button><button aria-pressed="false">바이브 코딩</button><button aria-pressed="false">AI 콘텐츠</button></div>
+<article aria-live="polite"><h3 id="course"></h3><p id="desc"></p><b id="case"></b></article>
+</section>
+<section>
+<small>02　/　강사 소개</small>
+<details><summary>개발 경력과 주요 강의</summary>
+<p>2010년부터 대학 학습관리시스템과 웹 서비스를 개발했습니다. 2018년부터 코딩 교육에 참여했고, 현재 ㈜렛츠코딩 대표로 교육 플랫폼 렛츠코딩라운지를 운영합니다.</p>
+<p>전북대학교 컴퓨터공학과 졸업 · 정보처리기사</p>
+<ul>
+<li>한국농업연구원 · 업무 자동화와 영상 편집</li>
+<li>전북창조경제혁신센터 · 콘텐츠 제작과 Codex</li>
+<li>군산간호대학교 · 생성형 AI 활용</li>
+<li>용인산업진흥원 · 음악과 사진 제작, 업무 자동화</li>
+<li>전주 시민대학 · 엑셀 자동화</li>
+</ul></details>
+<a class="line" href="profile.pdf" download="이형구-강사소개.pdf">강사 소개서 PDF <svg><use href="#down"/></svg></a>
+</section>
+<section id="contact">
+<small>03　/　강의 문의</small>
+<h2>어떤 일을 줄이고 싶으세요?</h2>
+<a class="line" href="tel:+821056790072">010-5679-0072 <svg><use href="#arrow"/></svg></a>
+<a class="line" href="mailto:leehg@letscoding.kr">leehg@letscoding.kr <svg><use href="#arrow"/></svg></a>
+<label for="draft">선택한 강의에 맞춰 작성한 문의 초안입니다.</label>
+<textarea id="draft" rows="6"></textarea>
+<div class="row"><a id="mail">메일 앱 열기 <svg><use href="#arrow"/></svg></a><button id="copy">문안 복사</button></div>
+</section>
+<footer><a href="https://www.letscoding.kr/">㈜렛츠코딩 ↗</a><a href="https://lounge.letscoding.kr/">렛츠코딩 라운지 ↗</a></footer>
+</div>
+</main>
+<dialog id="movie" aria-label="아바타 자기소개"><button class="close" aria-label="닫기">×</button><video playsinline controls preload="metadata" src="intro.mp4"></video></dialog>
+<dialog id="code"><button class="close" aria-label="닫기">×</button><h3 id="codeTitle"></h3><canvas width="320" height="320"></canvas><p id="link"></p></dialog>
+<div id="notice" role="status"></div>
+</body></html>
