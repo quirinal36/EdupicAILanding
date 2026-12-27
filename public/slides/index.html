@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>제조업 사장님을 위한 AI 실습 | ㈜렛츠코딩 · 에듀픽 AI</title>
+<style>
+*{box-sizing:border-box}
+:root{--lime:#c4ff6b;--blue:#3368fa;--pale:#c1d0ea;--line:#ffffff26;color-scheme:dark}
+body{margin:0;background:radial-gradient(ellipse at 82% 42%,#153675,transparent 53%),#08132b;color:#fff;font:500 clamp(15px,min(1.44vw,2.6vh),32px)/1.55 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.035em;word-break:keep-all}
+body:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#fff1 1px,transparent 1px),linear-gradient(90deg,#fff1 1px,transparent 1px);background-size:4em 4em;mask-image:linear-gradient(90deg,transparent 22%,#0006)}
+#deck{position:relative;width:min(90%,158vh);margin:auto;min-height:100svh;display:flex;flex-direction:column}
+header,footer,nav,.brand,.controls,.line,.times{display:flex;align-items:center;gap:.7em}
+header,footer,.line{justify-content:space-between}
+header{padding:1.35em 0;border-bottom:1px solid var(--line)}
+.brand{font-size:1.12em;font-weight:850;letter-spacing:-.05em;gap:.48em}
+.brand svg{width:1.6em}
+.brand span{font-size:.68em;color:var(--pale);margin-left:.5em;padding-left:1em;border-left:1px solid var(--line)}
+#counter{font:600 .86em monospace;letter-spacing:.08em;color:var(--pale)}
+main{flex:1;display:grid;grid-template-columns:1.08fr 1fr;align-items:center;gap:2%;padding:1.4em 0;touch-action:pan-y}
+h1{font-size:3.52em;letter-spacing:-.078em;line-height:1.19;margin:.36em 0 .45em;font-weight:900}
+em{color:var(--lime);font-style:normal}
+p{margin:0;color:var(--pale);font-size:1.13em;line-height:1.65}
+small{font-size:.8em;color:var(--pale)}
+.label{color:var(--lime);font-weight:bold;font-size:.95em}
+#visual{position:relative;display:grid;align-items:center;justify-items:center;min-width:0}
+#host{width:100%;overflow:visible;filter:drop-shadow(0 1em 1em #050e2944)}
+.mini #host{position:absolute;right:-3%;top:-3.9em;width:6.8em;z-index:1}
+.mini #halo,.mini #arm,.mini #base{display:none}
+.mini #visual{margin-top:2em}
+#face,#arm,#eyes,#mouth{transform-box:fill-box;transform-origin:center}
+#face{animation:bob 4s ease-in-out infinite}
+#arm{transform-origin:80% 90%;animation:wave 3s ease-in-out infinite}
+#eyes{animation:blink 4.1s infinite}
+.talk #mouth{animation:say .34s infinite alternate}
+.paused *{animation-play-state:paused!important}
+@keyframes bob{50%{transform:translateY(-5px) rotate(-2deg)}}
+@keyframes wave{50%{transform:rotate(-12deg)}}
+@keyframes blink{0%,92%,96%,100%{transform:scaleY(1)}94%{transform:scaleY(.08)}}
+@keyframes say{0%,67%{transform:scaleY(.18)}35%{transform:scale(.8,1.05)}100%{transform:scale(.6,.72)}}
+@keyframes enter{from{opacity:0;transform:translateY(15px)}}
+.enter,#demo>*{animation:enter .52s backwards}
+#demo{width:100%}
+#demo:empty{display:none}
+.chat{background:white;color:#142545;border-radius:1.3em 1.3em 1.3em .18em;padding:1em 1.3em;width:87%;font-size:1.12em;font-weight:bold;margin:.8em 0}
+.chat:nth-child(even){margin-left:auto;background:#3263ef;color:white;border-radius:1.3em 1.3em .18em 1.3em}
+.chat b,.step b{display:block;font-size:.7em;margin-bottom:.25em;opacity:.77}
+.window,.step{background:#f5f8ff;color:#112445;border-radius:1em;box-shadow:0 1.4em 3em #0002;overflow:hidden}
+.line{padding:1em 1.4em;font-size:.86em}
+.product{background:linear-gradient(125deg,#0d2146,#2654a5);color:white;display:flex;align-items:center;padding:1.3em 0 1.3em 1.3em}
+.product strong{font-size:1.48em;line-height:1.3}
+.product svg{width:51%;margin-left:auto}
+.quote{padding:1.15em 1.35em;font-size:.93em}
+.quote strong{display:block;font-size:1.25em}
+.cta,a{display:inline-block;background:var(--lime);padding:.7em 1.15em;border-radius:.55em;color:#0b1b32;font-weight:800;text-decoration:none;margin-top:1em}
+.cta{background:#2359e8;color:white;font-size:.94em}
+.step{padding:1em 1.3em;margin:.76em 0;font-weight:bold;border-left:.36em solid #739dff}
+.step:last-child{border-color:#ffdf43}
+.times span{padding:.32em .77em;border:1px solid #ccd5ea;border-radius:.4em;font-size:.93em}
+.times span:nth-child(2){background:#2258ed;color:white}
+.auto [data-n]{opacity:.44;transition:opacity .45s}
+.auto [data-n].lit{opacity:1}
+#subtitle{text-align:center;min-height:3.6em;display:grid;place-items:center;font-size:1.04em;padding:.55em;background:#051026aa;border-radius:.65em}
+footer{padding:1em 0 1.35em}
+button{border:none;cursor:pointer;background:transparent;color:inherit;font:inherit;font-size:.86em;font-weight:bold;min-width:2.8em;min-height:2.8em;border-radius:.7em;display:grid;place-items:center}
+button:hover:not(:disabled){background:#ffffff21}
+button:disabled{opacity:.3;cursor:default}
+button svg{width:1.45em;height:1.45em;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#play{background:var(--lime);color:#071730;padding:0 1.1em;display:flex;gap:.5em}
+#play:hover{background:#deffa8}
+#play svg{width:1.15em;fill:currentColor;stroke:none}
+nav{gap:0}
+nav button{padding:.18em;min-width:0;width:3.35em}
+nav button:before{content:"";width:100%;height:.31em;background:#ffffff35;border-radius:1em}
+nav button[aria-current=true]:before{background:var(--lime)}
+.controls{gap:.28em}
+#prev,#next{border:1px solid var(--line)}
+#note{display:block;margin-top:.85em}
+@media(max-aspect-ratio:1/1){
+#deck{width:89%}header{padding:1em 0}main{grid-template-columns:1fr;gap:1.2em;padding:1.6em 0;align-content:center}
+h1{font-size:min(9.1vw,5.1svh);margin:.32em 0}p{font-size:1em}
+#visual{width:min(100%,26em);margin:auto}
+#host{width:min(74vw,39svh)}.mini #host{width:5.4em;top:-3em}
+.mini #visual{margin-top:1.3em}
+#demo{font-size:clamp(13px,1.84svh,16px)}.product{padding:.5em 0 .5em 1em}.quote{padding:.75em 1em}.line{padding:.8em 1em}
+.chat,.step{padding:.72em 1em;margin:.6em 0}
+footer{flex-wrap:wrap;gap:.5em;padding:.35em 0 max(.7em,env(safe-area-inset-bottom))}
+nav{order:-1;width:100%}nav button{width:20%;min-height:1.8em}
+button{min-width:40px;min-height:42px}#subtitle{font-size:.94em;min-height:4.3em}.controls{gap:.1em}
+#play{padding:0 .7em}
+}
+@media(max-height:530px) and (orientation:landscape){body{font-size:clamp(10px,2.75vh,15px)}header,footer{padding:.6em 0}main{padding:.4em 0}#host{max-height:60vh}#subtitle{min-height:2.6em}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.window>.line:first-child{padding-right:5.6em}
+@media(min-aspect-ratio: 101/100){
+body{font-size:min(1.44vw,2.5svh)}
+header{padding:.85em 0}footer{padding:.7em 0}
+main{padding:.65em 0}
+#subtitle{min-height:2.8em}
+#host{max-height:61svh}
+.mini #host{width:5.6em;top:-3em}
+#demo{font-size:.94em}
+.product{padding:.55em 0 .55em 1.3em}
+.product svg{max-height:9.7em}
+.chat{padding:.8em 1.1em}
+.quote{padding:.85em 1.35em}
+}
+@media(max-aspect-ratio:1/1) and (max-height:800px){
+main{padding:.8em 0;gap:.7em}header{padding:.65em 0}
+#host{width:min(67vw,33svh)}.mini #host{width:5em}
+#demo{font-size:13px}.step,.chat{margin:.45em 0}
+#subtitle{font-size:.89em}p{font-size:.96em}
+}
+@media(max-aspect-ratio:1/1) and (max-height:690px){
+body{font-size:13px}#host{max-height:27svh}.mini #visual{margin-top:.6em}
+.product svg{max-height:6em}.line,.quote,.step,.chat{padding:.48em .8em}
+}
+body:not(.auto) #demo>[data-n="1"]{animation-delay:.16s}
+body:not(.auto) #demo>[data-n="2"]{animation-delay:.32s}
+body:not(.auto) #demo>[data-n="3"]{animation-delay:.48s}
+</style>
+<div id="deck">
+<header><div class="brand"><svg viewBox="0 0 36 34" aria-hidden="true"><path fill="#c4ff6b" d="M0 9 18 0l18 9-18 9zM0 16l18 9 18-9v8l-18 9-18-9z"/></svg>에듀픽 AI<span>㈜렛츠코딩</span></div><div id="counter"></div></header>
+<main>
+<section id="copy"></section>
+<div id="visual">
+<svg id="host" viewBox="0 0 450 390" aria-label="헤드셋을 쓴 로봇 발표자" role="img">
+<defs>
+<linearGradient id="shell" x2=".75" y2="1"><stop stop-color="white"/><stop offset=".53" stop-color="#e1efff"/><stop offset="1" stop-color="#7899d4"/></linearGradient>
+<linearGradient id="coat" x2=".8" y2=".9"><stop stop-color="#77acff"/><stop offset=".45" stop-color="#376dff"/><stop offset="1" stop-color="#10379c"/></linearGradient>
+<linearGradient id="glass" x2=".4" y2="1"><stop stop-color="#344f83"/><stop offset="1" stop-color="#071228"/></linearGradient>
+</defs>
+<g id="halo"><circle cx="239" cy="193" r="175" fill="#265dff" opacity=".42"/><circle cx="239" cy="193" r="188" fill="none" stroke="#80aeff" stroke-dasharray="2 8"/>
+<path fill="#c4ff6b" d="M84 38q2 25 25 27-23 2-25 27-2-25-25-27 23-2 25-27M399 219q2 18 18 20-16 2-18 20-2-18-18-20 16-2 18-20"/></g>
+<ellipse id="base" cx="238" cy="361" rx="137" ry="17" fill="#091839" opacity=".7"/>
+<g id="arm"><path d="M167 309Q88 350 70 270" fill="none" stroke="#102852" stroke-width="38"/><path d="M146 309Q97 340 78 293" fill="none" stroke="url(#coat)" stroke-width="54" stroke-linecap="round"/>
+<g fill="url(#shell)" stroke="#809fd9" stroke-width="1.5"><rect x="25" y="209" width="24" height="63" rx="12" transform="rotate(-34 37 240)"/><rect x="45" y="191" width="24" height="70" rx="12" transform="rotate(-12 57 226)"/><rect x="72" y="197" width="23" height="59" rx="12"/><rect x="31" y="229" width="73" height="57" rx="27"/><rect x="85" y="218" width="23" height="48" rx="12" transform="rotate(34 96 242)"/></g></g>
+<path d="M131 329Q130 239 234 241T345 329Q341 364 240 364T131 329" fill="url(#coat)"/>
+<path d="M189 247 233 320 278 247" fill="url(#shell)"/><path d="m174 259 6 39 18-1-4 17 39 29-40-90M291 259l-6 39-18-1 4 17-38 29 40-90" fill="#1748cb"/>
+<path fill="#c4ff6b" d="m285 317 14-7 14 7-14 7zm0 6 14 7 14-7v6l-14 7-14-7z"/>
+<g id="face">
+<path d="M232 83V44" stroke="#92afe5" stroke-width="9"/><circle cx="232" cy="39" r="13" fill="#c4ff6b"/>
+<rect x="114" y="66" width="247" height="198" rx="87" fill="url(#shell)"/>
+<rect x="127" y="93" width="204" height="144" rx="62" fill="url(#glass)" stroke="#6889c6" stroke-width="5"/>
+<path d="M153 131Q167 105 207 107" fill="none" stroke="#ffffff38" stroke-width="6" stroke-linecap="round"/>
+<g id="eyes" fill="#c4ff6b"><rect x="177" y="142" width="18" height="36" rx="9"/><rect x="257" y="142" width="18" height="36" rx="9"/></g>
+<path id="mouth" d="M207 190Q226 197 245 190Q242 211 226 211T207 190" fill="#c4ff6b"/>
+<g fill="url(#coat)"><rect x="101" y="137" width="25" height="67" rx="12"/><rect x="342" y="133" width="36" height="76" rx="18"/></g>
+<path d="M363 189Q361 233 294 228" stroke="#0a1e44" stroke-width="7" fill="none"/><rect x="272" y="217" width="35" height="20" rx="10" fill="#163063"/><circle cx="282" cy="227" r="4" fill="#c4ff6b"/>
+</g></svg>
+<div id="demo"></div></div></main>
+<div id="subtitle" aria-live="polite"></div>
+<footer>
+<div class="controls"><button id="play"></button><button id="sound" aria-label="음성 끄기"></button></div>
+<nav aria-label="장 선택"></nav>
+<div class="controls"><button id="prev" aria-label="이전 장"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button id="next" aria-label="다음 장"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button><button id="full" aria-label="전체 화면"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button></div>
+</footer></div>
+<script>
+const part = `<svg viewBox="0 0 210 154" role="img" aria-label="알루미늄 플랜지 가공 예시">
+<defs><linearGradient id="steel"><stop stop-color="#738498"/><stop offset=".2" stop-color="#f9fdff"/><stop offset=".48" stop-color="#9cabc1"/><stop offset=".68" stop-color="#e5efff"/><stop offset="1" stop-color="#546376"/></linearGradient></defs>
+<g transform="rotate(-17 105 77)"><ellipse cx="104" cy="100" rx="91" ry="45" fill="#07172a66"/><path fill="url(#steel)" d="M15 64h180v25a90 44 0 0 1-180 0z"/>
+<ellipse cx="105" cy="64" rx="90" ry="44" fill="#dfebfa" stroke="white" stroke-width="2"/>
+<g transform="translate(105 64) scale(1 .49)" fill="#23334b" stroke="#8ea0b9" stroke-width="2">
+${Array.from({length:8},(_,i)=>`<circle transform="rotate(${i*45})" cx="72" r="9"/>`).join('')}
+<circle r="57" fill="none"/></g>
+<path fill="url(#steel)" d="M55 40h100v24a50 24 0 0 1-100 0z"/><ellipse cx="105" cy="40" rx="50" ry="24" fill="#edf4ff" stroke="white"/>
+<ellipse cx="105" cy="40" rx="32" ry="15" fill="#455677"/><ellipse cx="105" cy="44" rx="30" ry="11" fill="#102543"/></g></svg>`;
+const slides=[
+['전주 혁신도시  ·  제조업 사장님을 위한 실습','우리 공장 홈페이지,<br><em>AI로 직접</em> 만듭니다.','제품 소개부터 상담 예약과 자동 안내까지<br>사장님이 직접 만들어 보는 실습 교육입니다.','',
+['안녕하세요. 전주 혁신도시에서 에듀픽 AI를 운영하는 렛츠코딩입니다.','사장님이 직접 AI로 우리 공장 홈페이지를 만들어 봅니다.','상담 예약과 안내까지 어떻게 이어지는지 함께 보시죠.']],
+['가상 실습  01  /  금속 가공 업체','매일 받는 질문을<br><em>꺼내 보세요.</em>','전화로 늘 설명하시는 내용이<br>홈페이지의 첫 번째 안내가 됩니다.',
+`<div class="chat" data-n="0"><b>고객</b>플랜지 5개만 제작할 수 있나요?</div><div class="chat" data-n="1"><b>사장님</b>네, 소량도 가능합니다.</div><div class="chat" data-n="2"><b>고객</b>견적을 받으려면 뭘 보내야 하나요?</div><div class="chat" data-n="3"><b>사장님</b>도면과 제작 수량을 보내 주세요.</div>`,
+['금속 가공 업체라고 가정해 볼까요? 플랜지 다섯 개만 만들어 달라는 전화가 옵니다.','네, 소량도 가능합니다. 이렇게 답하시겠죠.','고객은 이어서 견적에 무엇이 필요한지 묻습니다.','도면과 제작 수량을 보내 주세요. 이 답변을 그대로 활용해 보겠습니다.']],
+['가상 실습  02  /  홈페이지 제작','답변과 사진으로<br><em>홈페이지 완성.</em>','AI에 가공 사진과 답변을 건네고<br>제품 소개와 견적 안내를 만들어 봅니다.',
+`<div class="window"><div class="line"><b>예시정밀</b><span>제품　 사례　 견적 상담</span></div><div class="product" data-n="0"><strong>알루미늄<br>플랜지 가공</strong>${part}</div><div class="line" data-n="1"><b>제작 사례</b>소량 주문 · 플랜지 5개</div><div class="quote" data-n="2"><strong>소량 제작도 가능합니다.</strong>도면과 수량을 보내 주시면 견적을 안내합니다.<br><span class="cta">견적 상담 예약　→</span></div></div>`,
+['가공 사진에 제품 이름을 붙이면 고객이 어떤 부품을 만드는지 바로 알 수 있습니다.','다섯 개를 만든 사례를 보여 주면 소량 주문이 되는지도 한눈에 보입니다.','아까 답변한 도면과 수량은 견적 상담 버튼 바로 위에 넣었습니다.']],
+['가상 실습  03  /  상담 자동화','예약이 잡히면<br><em>안내는 자동으로.</em>','고객이 시간을 고르면 예약 확인부터<br>방문 전 알림까지 이어집니다.<small id="note">시연 화면입니다. 실제 예약이나 발송은 없습니다.</small>',
+`<div class="step" data-n="0"><b>01　방문 상담 시간 선택</b><div class="times"><span>13:00</span><span>✓ 14:00</span><span>15:00</span></div></div><div class="step" data-n="1"><b>02　예약 직후 · 확인 문자</b>내일 오후 2시, 방문 상담이 확정됐습니다.</div><div class="step" data-n="2"><b>03　방문 1시간 전 · 알림톡</b>잠시 후 오후 2시에 뵙겠습니다.<br>도면을 챙겨 오시면 상담에 도움이 됩니다.</div>`,
+['고객이 내일 오후 두 시를 선택합니다.','예약이 확정되면 방문 시간을 문자로 알려 드립니다.','방문 한 시간 전인 오후 한 시에는 도면을 챙겨 오시라고 알림톡으로 안내합니다.']],
+['㈜렛츠코딩  ·  전주 혁신도시 에듀픽 AI','우리 업체라면<br><em>무엇부터 바꿀까요?</em>','오늘 가장 자주 받은 질문 하나와<br>사장님의 답변 한 줄로 시작해 보세요.<br><a href="https://edupicai.coding-edu.workers.dev/" target="_blank" rel="noopener">에듀픽 AI 홈페이지 보기　↗</a><small id="note">개강일 미정 · 문의 채널 연결 준비 중</small>','',
+['사장님 업체라면 무엇부터 바꾸고 싶으세요?','오늘 가장 자주 받은 질문 하나와 평소 하시던 답변을 적어 보세요.','에듀픽 AI에서 그 답변을 우리 업체 홈페이지로 만들어 보세요. 감사합니다.']]
+];
+const $=id=>document.getElementById(id), synth=window.speechSynthesis, nav=document.querySelector('nav');
+let page=0,line=0,running=false,ended=false,muted=!synth,failed=false,epoch=0,timer,utter,paused=false;
+const icon=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+slides.forEach((s,i)=>{const b=document.createElement('button');b.ariaLabel=(i+1)+'장 '+s[0];b.onclick=()=>go(i);nav.append(b)});
+function controls(){
+ $('play').innerHTML=icon(running?'M5 3h5v18H5zM14 3h5v18h-5z':'M5 2v20l16-10z')+(running?'일시정지':ended?'다시 보기':paused?'계속 재생':'자동 발표');
+ $('sound').innerHTML=icon('M3 9h4l6-5v16l-6-5H3z '+(muted||failed?'M17 9l5 6m0-6-5 6':'M16 9q3 3 0 6m3-9q6 6 0 12'));
+ $('sound').title=$('sound').ariaLabel=failed?'한국어 음성 재시도':muted?'음성 켜기':'음성 끄기';
+ document.body.classList.toggle('paused',paused);
+  document.body.classList.toggle('auto',running||paused);
+ $('counter').textContent=(failed?'자막 전용  ·  ':'')+'0'+(page+1)+' / 05';
+}
+function render(){
+ const [tag,title,desc,html]=slides[page];
+ $('copy').innerHTML=`<div class="enter"><div class="label">${tag}</div><h1>${title}</h1><p>${desc}</p></div>`;
+ $('demo').innerHTML=html;
+ document.body.classList.toggle('mini',!!html);
+ $('counter').textContent='0'+(page+1)+' / 05';
+ $('prev').disabled=page===0;$('next').disabled=page===4;
+ [...nav.children].forEach((b,i)=>b.setAttribute('aria-current',i===page));
+ caption();controls()
+}
+function caption(){
+ $('subtitle').textContent=slides[page][4][line];
+ document.querySelectorAll('[data-n]').forEach(el=>el.classList.toggle('lit',+el.dataset.n<=line))
+}
+function stop(){
+ epoch++;clearTimeout(timer);if(utter)synth.cancel();utter=null;
+ $('host').classList.remove('talk')
+}
+function go(n){
+ if(n<0||n>4)return;
+ stop();page=n;line=0;paused=ended=false;render();if(running)read()
+}
+function read(){
+ stop();caption();
+ const id=epoch,words=slides[page][4][line],duration=Math.max(3000,words.length*175);
+ let done=false;
+ function finish(){
+  if(id!==epoch||done)return;done=true;clearTimeout(timer);
+  $('host').classList.remove('talk');
+  timer=setTimeout(()=>{
+   if(id!==epoch)return;
+   if(line+1<slides[page][4].length){line++;read()}
+   else if(page<4)go(page+1);
+   else{running=false;ended=true;controls()}
+  },500)
+ }
+ function silent(){
+  if(id!==epoch||done)return;
+  clearTimeout(timer);failed=!muted;controls();$('host').classList.add('talk');
+  timer=setTimeout(finish,duration)
+ }
+ if(muted||failed)return silent();
+ const voices=synth.getVoices(), ko=voices.find(v=>/^ko/i.test(v.lang));
+ if(voices.length&&!ko)return silent();
+ utter=new SpeechSynthesisUtterance(words.replaceAll('AI','에이아이'));
+ utter.lang='ko-KR';if(ko)utter.voice=ko;
+ utter.onstart=()=>{if(id===epoch&&!done){ $('host').classList.add('talk') }};
+ utter.onend=finish;utter.onerror=silent;
+ timer=setTimeout(()=>{if(id===epoch){utter.onerror=utter.onend=null;synth.cancel();silent()}},duration*2+3500);
+ try{synth.speak(utter)}catch{silent()}
+}
+function toggle(){
+ if(running){running=false;paused=true;stop();controls();return}
+ if(ended)go(0);
+ paused=false;running=true;controls();read()
+}
+$('play').onclick=toggle;
+$('sound').onclick=()=>{muted=failed?false:!muted;failed=false;controls();if(running)read()};
+$('sound').disabled=!synth;
+$('next').onclick=()=>go(page+1);$('prev').onclick=()=>go(page-1);
+$('full').hidden=!document.fullscreenEnabled;
+if(!document.fullscreenEnabled)$('full').style.display='none';
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('full').style.display='none'}};
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return;
+ const actions={ArrowRight:()=>go(page+1),PageDown:()=>go(page+1),ArrowLeft:()=>go(page-1),PageUp:()=>go(page-1),Home:()=>go(0),End:()=>go(4),' ':toggle,f:()=>$('full').click()};
+ if(Object.hasOwn(actions,e.key)){e.preventDefault();if(!e.repeat)actions[e.key]()}
+});
+let start;
+const stage=document.querySelector('main');
+stage.ontouchstart=e=>{start=e.touches.length===1?e.touches[0]:null};
+stage.ontouchend=e=>{if(!start)return;let t=e.changedTouches[0],dx=t.clientX-start.clientX;if(Math.abs(dx)>Math.max(45,Math.abs(t.clientY-start.clientY)*1.4))go(page-Math.sign(dx));start=null};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)toggle()});
+synth?.getVoices();render();
+</script>
+</html>
