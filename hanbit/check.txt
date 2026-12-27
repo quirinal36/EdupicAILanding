@@ -1,0 +1,8 @@
+Artifex CMYK SWOP Profile
+flyer 1 Media=[0.0, 0.0, 216.0, 303.0] Trim=[3.0, 3.0, 213.0, 300.0] mm, CMYK vector + images, fonts embedded, image ppi=[948, 302]
+fold 1 Media=[0.0, 0.0, 303.0, 216.0] Trim=[3.0, 3.0, 300.0, 213.0] mm, CMYK vector + images, fonts embedded, image ppi=[948, 326]
+fold 2 Media=[0.0, 0.0, 303.0, 216.0] Trim=[3.0, 3.0, 300.0, 213.0] mm, CMYK vector + images, fonts embedded, image ppi=[394]
+book 1 Media=[0.0, 0.0, 154.0, 216.0] Trim=[3.0, 3.0, 151.0, 213.0] mm, CMYK vector + images, fonts embedded, image ppi=[949, 310]
+book 2 Media=[0.0, 0.0, 154.0, 216.0] Trim=[3.0, 3.0, 151.0, 213.0] mm, CMYK vector + images, fonts embedded, image ppi=[314]
+book 3 Media=[0.0, 0.0, 154.0, 216.0] Trim=[3.0, 3.0, 151.0, 213.0] mm, CMYK vector + images, fonts embedded, image ppi=[]
+book 4 Media=[0.0, 0.0, 154.0, 216.0] Trim=[3.0, 3.0, 151.0, 213.0] mm, CMYK vector + images, fonts embedded, image ppi=[]

@@ -1,0 +1,34 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>한빛베이커리 · 전단지</title>
+<style>
+@page{size:216mm 303mm;margin:0}
+*{box-sizing:border-box}body{margin:0;background:#292326;color:#482720;font:11pt/1.75 "Malgun Gothic";letter-spacing:-.04em;word-break:keep-all;--red:#952336;--cream:#fff6e7;--pink:#f7dfd6}
+section{width:216mm;height:303mm;position:relative;overflow:hidden;background:var(--cream);break-after:page;display:flex;text-align:center}
+article{position:relative;height:100%;flex:none;padding:14mm 9mm;width:100%}
+.red{background:var(--red);color:var(--cream)}.pink{background:var(--pink)}
+h1,h2,h3,p,figure{margin:0}h1,h2,h3{font-family:"함초롬바탕","HCR Batang",Batang;line-height:1.25;letter-spacing:-.075em;color:var(--red)}h1{font-size:33pt}h2{font-size:24pt}h3{font-size:17pt}.red :is(h1,h2,h3){color:inherit}
+em{font:italic 15pt Georgia;letter-spacing:-.04em}small{font-size:8pt}b{font-weight:bold}
+.logo{width:43mm;display:block;margin:0 auto}.berry{width:18mm;display:block;margin:0 auto}
+hr{border:0;border-top:.28mm solid;margin:6mm 0}
+figure img{width:100%;height:100%;object-fit:cover;display:block}figcaption{font-size:7.7pt;line-height:6mm;text-align:right}
+footer{position:absolute;left:9mm;right:9mm;bottom:13mm}
+label{display:block;font-size:9pt;font-weight:bold;letter-spacing:.14em}
+nav{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;color:white;white-space:nowrap;font-size:14px}
+button{background:#fff6e7;color:#632338;padding:7px 13px;border:none;border-radius:6px;cursor:pointer}
+@media screen{section{position:absolute;top:calc(50% - 24px);left:50%;transform:translate(-50%,-50%) scale(var(--z,1));box-shadow:0 8px 32px #151012}section:not(.on){visibility:hidden}body{overflow:hidden}[contenteditable=true]:focus{outline:1px dashed #cb8732}}
+@media print{nav{display:none}*{print-color-adjust:exact}section:last-of-type{break-after:auto}}
+section:nth-of-type(n+2) article[style="width:154mm"]{font-size:13pt;padding-top:20mm}
+article[style="width:154mm"] hr{margin:9mm 0}
+article[style="width:154mm"] h3{font-size:21pt}
+article[style="width:100mm"] hr{margin:9mm 0}
+article[style="width:216mm"] label{font-size:12pt}
+article[style="width:216mm"] h2{font-size:32pt}
+</style>
+<body><section><article class="" style="width:216mm"><img class="logo" src="logo.png" alt="한빛베이커리"><div style="height:4mm"></div><label>이번 주말 케이크 예약</label><div style="height:2mm"></div><h1 style="font-size:49pt">딸기 생크림 케이크</h1><div style="height:8mm"></div><figure style="width:129mm;height:86mm;margin:auto"><img src="cake.png" style="border-radius:85mm 85mm 0 0 / 40mm 40mm 0 0" alt="딸기 생크림 케이크 단면"><figcaption>AI로 만든 예시 이미지</figcaption></figure><div style="height:14mm"></div><p style="font-size:15pt">아침에 구운 시트에 생딸기 두 층, 달지 않은 생크림을 더했어요.</p><div style="height:8mm"></div><h3>1호　두세 분　　 /　　 2호　네다섯 분</h3><div class="red" style="position:absolute;bottom:0;left:0;width:100%;height:78mm;padding:12mm;font-size:14pt"><label>주말 예약 마감</label><div style="height:1mm"></div><h2>금요일 오후 6시까지</h2><div style="height:3mm"></div><p>토요일과 일요일 중 편한 날에 픽업하세요.</p><div style="height:3mm"></div><label>한빛베이커리 예약 페이지에서 신청해 주세요</label></div></article></section>
+<nav><button id="prev">이전</button><span></span><button id="next">다음</button><button id="edit">문구 편집</button><button id="save">HTML 저장</button></nav>
+<script>
+const pages=[...document.querySelectorAll('section')];let i=0
+function show(n){i=(n+pages.length)%pages.length;pages.forEach((p,j)=>p.classList.toggle('on',i===j));document.querySelector('nav span').textContent=(i+1)+' / '+pages.length;document.body.style.setProperty('--z',Math.min((innerWidth-18)/pages[0].offsetWidth,(innerHeight-66)/pages[0].offsetHeight))}
+onresize=()=>show(i);prev.onclick=()=>show(i-1);next.onclick=()=>show(i+1);onkeydown=e=>{if(!e.target.isContentEditable){if(e.key==='ArrowLeft')prev.click();if(e.key==='ArrowRight')next.click()}}
+edit.onclick=()=>{let active=edit.textContent==='문구 편집';document.querySelectorAll('p,h1,h2,h3,label,em,figcaption').forEach(e=>e.contentEditable=active);edit.textContent=active?'편집 완료':'문구 편집'}
+save.onclick=()=>{if(edit.textContent==='편집 완료')edit.click();let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['<!doctype html>'+document.documentElement.outerHTML],{type:'text/html'}));a.download='edited-'+location.pathname.split('/').pop();a.click()};show(0)
+</script></body></html>
