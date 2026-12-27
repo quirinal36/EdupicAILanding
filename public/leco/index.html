@@ -24,11 +24,13 @@
 </svg>
 <main>
 <header>
+<video playsinline preload="none" poster="portrait.webp" src="intro.mp4" aria-label="이형구 AI 아바타 자기소개"></video>
+<button id="watch" aria-label="AI 아바타 인사 재생"><i></i></button>
 <nav><a href="https://www.letscoding.kr/" class="brand"><span>&lt;/&gt;</span> 렛츠코딩</a>
 <button id="qrBtn" aria-label="QR 코드 보기"><svg><use href="#qr"/></svg></button>
 <button id="shareBtn" aria-label="명함 공유"><svg><use href="#share"/></svg></button></nav>
 <div class="bio">
-<button id="watch"><i></i> AI 아바타 인사 <span id="length"></span></button>
+<div id="caption"></div>
 <h1>이형구 <em>AI·AX 강사</em></h1>
 <p>㈜렛츠코딩 대표 <span>·</span> 레코 원장</p>
 <div class="row"><a class="cta" href="#contact">강의 문의 <svg><use href="#arrow"/></svg></a>
@@ -68,7 +70,6 @@
 <footer><a href="https://www.letscoding.kr/">㈜렛츠코딩 ↗</a><a href="https://lounge.letscoding.kr/">렛츠코딩 라운지 ↗</a></footer>
 </div>
 </main>
-<dialog id="movie" aria-label="아바타 자기소개"><button class="close" aria-label="닫기">×</button><video playsinline controls preload="metadata" src="intro.mp4"></video></dialog>
 <dialog id="code"><button class="close" aria-label="닫기">×</button><h3 id="codeTitle"></h3><canvas width="320" height="320"></canvas><p id="link"></p></dialog>
 <div id="notice" role="status"></div>
 </body></html>

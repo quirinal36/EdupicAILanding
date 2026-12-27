@@ -22,12 +22,28 @@ buttons.forEach((b,i)=>b.onclick=()=>select(i));
 $('draft').oninput=updateMail;
 select(0);
 const video=document.querySelector('video');
-$('length').textContent='0:20';
+const captions=[
+  [0,'안녕하세요. 렛츠코딩 대표,'],[1.65,'AI·AX 강사 이형구입니다.'],
+  [4.1,'지금 보고 계신 저도'],[5.2,'AI로 만든 아바타입니다.'],
+  [7.55,'저는 생성형 AI부터'],[9.4,'업무 자동화, 바이브 코딩까지'],
+  [11.7,'여러분이 직접 만들고'],[13.45,'활용할 수 있도록 교육합니다.'],
+  [15.8,'우리 회사에 AI를'],[17.1,'어떻게 적용할지 고민이시라면'],
+  [18.72,'편하게 연락 주세요.']
+];
+function syncPlayer(){
+  const active=!video.paused&&!video.ended;
+  $('watch').classList.toggle('playing',active);
+  $('watch').setAttribute('aria-label',active?'인사 일시정지':'AI 아바타 인사 재생');
+  let line='';
+  if(active)for(const [start,text] of captions)if(video.currentTime>=start)line=text;
+  $('caption').textContent=line;
+}
+for(const type of ['playing','timeupdate','pause','ended'])video.addEventListener(type,syncPlayer);
+video.onended=()=>{video.currentTime=0};
 $('watch').onclick=async()=>{
-  $('movie').showModal();
-  try{await video.play()}catch{video.controls=true}
+  if(!video.paused){video.pause();return}
+  try{await video.play()}catch{notice('재생할 수 없습니다. 다시 눌러 주세요.')}
 };
-$('movie').onclose=()=>video.pause();
 document.querySelectorAll('dialog').forEach(d=>{
   d.querySelector('button').onclick=()=>d.close();
   d.onclick=e=>{if(e.target===d)d.close()};
