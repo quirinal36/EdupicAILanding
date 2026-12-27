@@ -25,7 +25,11 @@ small{font-size:.8em;color:var(--pale)}
 #visual{position:relative;display:grid;align-items:center;justify-items:center;min-width:0}
 .paused *{animation-play-state:paused!important}
 @keyframes enter{from{opacity:0;transform:translateY(15px)}}
-.enter,#demo>*{animation:enter .52s backwards}
+.enter .label{animation:enter .42s .16s backwards}
+.enter h1{animation:headline .62s .21s cubic-bezier(.18,.85,.24,1) backwards}
+.enter p{animation:enter .52s .68s backwards}
+@keyframes headline{from{opacity:0;transform:translateX(-.6em);clip-path:inset(0 100% 0 0)}to{opacity:1;transform:none;clip-path:inset(0)}}
+#demo>*{animation:enter .52s backwards}
 #demo{width:100%}
 #demo:empty{display:none}
 .chat{background:white;color:#142545;border-radius:1.3em 1.3em 1.3em .18em;padding:1em 1.3em;width:87%;font-size:1.12em;font-weight:bold;margin:.8em 0}
@@ -154,6 +158,44 @@ body:not(.auto) main,.paused main{cursor:pointer}
 .typing>span.typed{visibility:visible}
 .typing:after{content:"";position:absolute;left:var(--caret,0);top:.12em;height:1em;width:.045em;background:currentColor;animation:caret .55s steps(1) infinite}
 @keyframes caret{50%{opacity:0}}
+#host{transform-origin:0 0;z-index:1}
+#speaker{background:#10274c url(./denim.webp) center/cover}
+#still{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;pointer-events:none;border:2px solid #acc6ff}
+#keyword{position:absolute;bottom:calc(100% + .7em);left:50%;font-size:1.36em;line-height:1.25;
+ padding:.45em .96em;border-radius:2em;white-space:nowrap;font-weight:900;letter-spacing:-.04em;
+ color:#0a2141;background:var(--lime);box-shadow:0 .32em 1.5em #06163360;
+ transform:translateX(-50%);transform-origin:50% 100%;pointer-events:none}
+#keyword:after{content:"";position:absolute;top:95%;left:50%;margin-left:-.35em;
+ border:.38em solid transparent;border-top:.52em solid var(--lime)}
+.mini #keyword{font-size:1em;padding:.36em .78em}
+.mini aside{padding-top:2.9em}
+.mini .chat{margin-block:.55em;padding-block:.68em}
+.mini .product svg{max-height:8.5em}
+.mini .step{margin-block:.56em;padding-block:.84em}
+@media(max-aspect-ratio:1/1){
+ #keyword{font-size:1.1em}
+ .mini #keyword{font-size:.84em;padding:.32em .6em}
+ .mini aside{padding-top:2.25em}
+ .mini .chat,.mini .step{padding-block:.54em;margin-block:.45em}
+ body:not(.mini) main{padding-top:.6em;padding-bottom:calc(min(48vw,25svh) + 5.6em)}
+}
+@media(max-height:785px) and (orientation:portrait){
+ body:not(.mini) main{padding-bottom:calc(min(38vw,19svh) + 5.6em)}
+ body:not(.mini) #host{width:min(38vw,19svh)}
+ .mini .product svg{max-height:7em}
+ body:not(.mini) h1{margin:.3em 0}
+}
+@media(max-height:690px) and (orientation:portrait){
+ .mini .chat,.mini .step{padding-block:.38em;margin-block:.32em}
+ .mini .product svg{max-height:5em}
+ .mini main{gap:.25em}
+ .mini aside{padding-top:2em}
+}
+.intro-lines{display:grid}
+.intro-lines>span{grid-area:1/1;transition:opacity .3s .19s,transform .36s .19s}
+.intro-lines>span[aria-hidden=true]{opacity:0;transform:translateY(-.8em);transition-delay:0s;transition-duration:.18s}
+.intro-lines>span[aria-hidden=false]~span{transform:translateY(.8em)}
+.intro-lines strong{color:var(--lime)}
 </style>
 <div id="deck">
 <header><div class="brand"><svg viewBox="0 0 36 34" aria-hidden="true"><path fill="#c4ff6b" d="M0 9 18 0l18 9-18 9zM0 16l18 9 18-9v8l-18 9-18-9z"/></svg>에듀픽 AI<span>㈜렛츠코딩</span></div><div id="counter"></div></header>
@@ -162,7 +204,7 @@ body:not(.auto) main,.paused main{cursor:pointer}
 <div id="visual">
 <div id="demo"></div></div></main>
 <aside><div id="subtitle" aria-live="polite"></div>
-<figure id="host"><video id="speaker" playsinline preload="metadata" poster="./denim.webp" aria-label="레코원장"></video><figcaption><i></i>레코원장</figcaption></figure></aside>
+<figure id="host"><video id="speaker" playsinline preload="metadata" poster="./denim.webp" aria-label="레코원장"></video><canvas id="still" width="540" height="540" aria-hidden="true" hidden></canvas><span id="keyword" aria-hidden="true" hidden></span><figcaption><i></i>레코원장</figcaption></figure></aside>
 <footer>
 <div class="controls"><button id="play"></button><button id="sound" aria-label="음성 끄기"></button></div>
 <nav aria-label="장 선택"></nav>
@@ -243,6 +285,71 @@ const recordings = [
   }
 ];
 const speaker=$('speaker');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const host=$('host'), still=$('still'), keyword=$('keyword');
+// Cue times are local to each of the five edited clips.
+const cues=[
+ [[4.92,7.25,'홈페이지'],[7.8,10.4,'AI']],
+ [[4.4,6.02,'소량 제작'],[6.12,8.65,'견적']],
+ [[4.69,7.1,'제품 사진'],[7.82,9.65,'AI']],
+ [[6.37,7.88,'확인 문자'],[9.13,10.98,'안내 메시지']],
+ [[1.97,4.14,'든든한 직원'],[8.02,10.48,'전문성']]
+];
+let frame, morph, cover, outgoing;
+function syncCue(){
+ const t=speaker.currentTime;
+ const cue=cues[page].find(([start,end])=>t>=start&&t<end);
+ keyword.hidden=!cue;
+ if(cue){
+  const [start,end,word]=cue;
+  if(keyword.textContent!==word)keyword.textContent=word;
+  const p=(t-start)/(end-start);
+  const alpha=reduced.matches?1:Math.min(1,p*6,(1-p)*5);
+  const y=reduced.matches?0:12*(1-alpha)*(p<.5?1:-1)-4*Math.sin(p*Math.PI);
+  keyword.style.opacity=alpha;
+  keyword.style.transform='translate(-50%,'+y+'px) scale('+(.78+.22*alpha)+')';
+ }
+ if(running&&!speaker.paused)frame=requestAnimationFrame(syncCue)
+}
+function animateChange(n){
+ if(reduced.matches||page===n)return;
+ // Hold the outgoing frame across the media source change.
+ if(speaker.readyState>=2&&speaker.currentTime>0){
+  still.getContext('2d').drawImage(speaker,0,0,540,540);
+  still.hidden=false;
+ }
+ const old=$('copy'), box=old.getBoundingClientRect();
+ outgoing?.remove();
+ outgoing=old.cloneNode(true);
+ outgoing.removeAttribute('id');
+ outgoing.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+ outgoing.firstChild.classList.remove('enter');
+ outgoing.inert=true;
+ outgoing.setAttribute('aria-hidden','true');
+ Object.assign(outgoing.style,{position:'fixed',pointerEvents:'none',top:box.top+'px',left:box.left+'px',width:box.width+'px'});
+ document.body.append(outgoing);
+ const ghost=outgoing;
+ ghost.animate([{opacity:1},{opacity:0,transform:'translateY(-1.4em)',filter:'blur(5px)'}],{duration:245,fill:'forwards'}).onfinish=()=>ghost.remove();
+}
+function moveHost(from){
+ const to=host.getBoundingClientRect();
+ const scale=from.width/to.width;
+ if(reduced.matches||Math.abs(scale-1)<.01)return;
+ const transform='translate('+(from.left-to.left)+'px,'+(from.top-to.top)+'px) scale('+scale+')';
+ morph=host.animate([{transform},{transform:'none'}],{duration:820,easing:'cubic-bezier(.38,0,.16,1)'});
+ host.querySelector('figcaption').animate([{opacity:0},{opacity:0,offset:.67},{opacity:1}],820);
+ // Keep the destination demo clear of the shrinking portrait.
+ if(scale>1){
+  $('demo').animate([{opacity:0,transform:'translateY(1.4em)'},{opacity:1,transform:'none'}],
+    {delay:560,duration:390,fill:'backwards',easing:'ease-out'});
+  $('subtitle').animate([{opacity:0},{opacity:1}],{delay:620,duration:180,fill:'backwards'});
+ }
+}
+function revealFrame(){
+ if(still.hidden)return;
+ cover=still.animate([{opacity:1},{opacity:0}],{duration:reduced.matches?0:190});
+ cover.onfinish=()=>{still.hidden=true};
+}
 let page=0,line=0,running=false,ended=false,muted=false,failed=false,epoch=0,timer,utter,paused=false;
 const icon=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 slides.forEach((s,i)=>{const b=document.createElement('button');b.ariaLabel=(i+1)+'장 '+s[0];b.onclick=()=>go(i);nav.append(b)});
@@ -265,18 +372,26 @@ function typeIntro(){
  el.replaceChildren(...Array.from(phrase,c=>{const span=document.createElement('span');span.textContent=c;return span}));
  let pos=0;
  function tick(){
+  if(paused){typingTimer=setTimeout(tick,80);return}
   if(pos===el.children.length){el.textContent=phrase;el.className='';return}
   const letter=el.children[pos++];
   letter.className='typed';
   el.style.setProperty('--caret',(letter.offsetLeft+letter.offsetWidth)+'px');
   typingTimer=setTimeout(tick,pos===phrase.length?420:155);
  }
- typingTimer=setTimeout(tick,220)
+ typingTimer=setTimeout(tick,530)
 }
 function render(){
  const [tag,title,desc,html]=slides[page];
  speaker.src=recordings[page].src; speaker.load()
  $('copy').innerHTML=`<div class="enter"><div class="label">${tag}</div><h1>${title}</h1><p>${desc}</p></div>`;
+ if(page===0){
+  const intro=$('copy').querySelector('p');
+  intro.className='intro-lines';
+  intro.innerHTML=`<span>${desc}</span>
+   <span aria-hidden="true">홈페이지부터 마케팅, 고객 관리까지<br><strong>AI의 도움을 받아 직접</strong> 만듭니다.</span>
+   <span aria-hidden="true">에듀픽 AI에서는 무엇을 배울까요?<br><strong>금속 가공 업체의 사례</strong>로 살펴보세요.</span>`;
+ }
  $('demo').innerHTML=html;typeIntro();
  document.body.classList.toggle('mini',!!html);
  $('counter').textContent='0'+(page+1)+' / 05';
@@ -286,36 +401,50 @@ function render(){
 }
 function caption(){
  $('subtitle').textContent=slides[page][4][line];
+ const introIndex=line===0?0:line<3?1:2;
+ document.querySelectorAll('.intro-lines>span').forEach((el,i)=>el.setAttribute('aria-hidden',i!==introIndex));
  document.querySelectorAll('[data-n]').forEach(el=>el.classList.toggle('lit',+el.dataset.n<=line))
 }
 function stop(){
- epoch++;clearTimeout(timer);
+ epoch++;clearTimeout(timer);cancelAnimationFrame(frame);
  speaker.onended=speaker.onerror=speaker.ontimeupdate=null;
  speaker.pause();if(utter)synth.cancel();utter=null;
  $('host').classList.remove('talk')
 }
 function go(n){
  if(n<0||n>4)return;
- stop();page=n;line=0;paused=ended=false;render();if(running)read()
+ const from=host.getBoundingClientRect();
+ morph?.cancel();cover?.cancel();
+ $('demo').getAnimations().forEach(a=>a.cancel());
+ $('subtitle').getAnimations().forEach(a=>a.cancel());
+ still.hidden=keyword.hidden=true;
+ animateChange(n);
+ stop();page=n;line=0;paused=ended=false;render();
+ moveHost(from);
+ if(running)read();else revealFrame()
 }
 function read(useRecording=true){
  stop();caption();
  const id=epoch,words=slides[page][4][line],duration=Math.max(3000,words.length*175);
  let done=false;
  const clip=recordings[page];
- if(!useRecording){speaker.removeAttribute('src');speaker.load()}
+ if(!useRecording){revealFrame();keyword.hidden=true;speaker.removeAttribute('src');speaker.load()}
  if(clip&&useRecording){
   speaker.muted=muted;
   if(speaker.getAttribute('src')!==clip.src){speaker.src=clip.src;speaker.currentTime=clip.starts[line]}
   speaker.ontimeupdate=()=>{if(id!==epoch)return;let next=0;while(next+1<clip.starts.length&&clip.starts[next+1]<=speaker.currentTime)next++;if(next!==line){line=next;caption()}};
   speaker.onended=()=>{if(id!==epoch)return;line=slides[page][4].length-1;finish()};
   speaker.onerror=()=>{if(id===epoch)read(false)};
-  speaker.play().then(()=>{if(id===epoch)$('host').classList.add('talk')}).catch(()=>{if(id===epoch)read(false)});
+  speaker.play().then(()=>{
+   if(id!==epoch)return;
+   host.classList.add('talk');revealFrame();syncCue()
+  }).catch(()=>{if(id===epoch)read(false)});
   return
  }
 
  function finish(){
   if(id!==epoch||done)return;done=true;clearTimeout(timer);
+  keyword.hidden=true;
   $('host').classList.remove('talk');
   timer=setTimeout(()=>{
    if(id!==epoch)return;
@@ -340,9 +469,24 @@ function read(useRecording=true){
  try{synth.speak(utter)}catch{silent()}
 }
 function toggle(){
- if(running){running=false;paused=true;stop();controls();return}
+ if(running){
+  running=false;paused=true;stop();
+  transitionAnimations().forEach(a=>a.pause());
+  controls();return
+ }
+ if(paused){
+  transitionAnimations().forEach(a=>a.play());
+  if(speaker.ended){
+   if(page<4)go(page+1);
+   else{paused=false;ended=true;controls();return}
+  }
+ }
  if(ended)go(0);
  paused=false;running=true;controls();read()
+}
+function transitionAnimations(){
+ return [host,host.querySelector('figcaption'),$('demo'),$('subtitle'),still]
+  .flatMap(el=>el.getAnimations()).filter(a=>a.playState!=='finished')
 }
 $('play').onclick=toggle;
 $('sound').onclick=()=>{muted=failed?false:!muted;failed=false;controls();if(running&&speaker.getAttribute('src')&&!speaker.error){speaker.muted=muted;return}if(running)read()};
@@ -359,7 +503,7 @@ document.addEventListener('keydown',e=>{
 let start,ignoreTapUntil=0;
 function bodyPlay(target){
  if(running||target.closest('button,a,nav,footer')||window.getSelection()?.toString())return;
- if(!ended&&page===0)typeIntro();
+ if(!ended&&!paused&&page===0)typeIntro();
  toggle();
 }
 $('deck').addEventListener('click',e=>{
